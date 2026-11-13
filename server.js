@@ -361,6 +361,81 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, result.status, result);
     } catch (e) { return sendJson(res, 400, { success: false, message: e.message }); }
   }
+  /* Admin Dashboard & Lists */
+  if (req.method === 'GET' && url.pathname === '/api/admin/all-data') {
+    try {
+      const [payRes, custRes, vouchRes, pkgRes] = await Promise.all([
+        supabase.from('payments').select('*').order('created_at', { ascending: false }),
+        supabase.from('customers').select('*').order('created_at', { ascending: false }),
+        supabase.from('vouchers').select('*').order('created_at', { ascending: false }),
+        supabase.from('packages').select('*').order('price', { ascending: true })
+      ]);
+
+      const payments = payRes.data || [];
+      const customers = custRes.data || [];
+      const vouchers = vouchRes.data || [];
+      const pkgs = pkgRes.data || [];
+
+      const now = new Date();
+      const monthlyIncome = payments
+        .filter(p => p.status === 'APPROVED' && new Date(p.approved_at || p.created_at).getMonth() === now.getMonth())
+        .reduce((sum, p) => sum + Number(p.price || 0), 0);
+
+      return sendJson(res, 200, {
+        success: true,
+        stats: {
+          pending: payments.filter(p => p.status === 'PENDING').length,
+          approved: payments.filter(p => p.status === 'APPROVED').length,
+          totalCustomers: customers.length,
+          monthlyIncome
+        },
+        payments: payments.map(formatPayment),
+        customers: customers.map(formatCustomer),
+        vouchers: vouchers.map(formatVoucher),
+        packages: pkgs
+      });
+    } catch (e) { return sendJson(res, 500, { success: false, message: e.message }); }
+  }
+
+  /* Toggle Package Active/Inactive */
+  if (req.method === 'POST' && url.pathname === '/api/admin/package-toggle') {
+    try {
+      const { id, is_active } = await readBody(req);
+      await supabase.from('packages').update({ is_active }).eq('id', id);
+      return sendJson(res, 200, { success: true });
+    } catch (e) { return sendJson(res, 400, { success: false, message: e.message }); }
+  }
+
+  /* Add New Package */
+  if (req.method === 'POST' && url.pathname === '/api/admin/package-add') {
+    try {
+      const { id, name, minutes, price } = await readBody(req);
+      if (!id || !name || !minutes || !price) return sendJson(res, 400, { success: false, message: 'সব তথ্য দিন' });
+      const { error } = await supabase.from('packages').insert({ id: id.trim(), name: name.trim(), minutes: Number(minutes), price: Number(price), is_active: true });
+      if (error) return sendJson(res, 400, { success: false, message: 'প্যাকেজ যোগ করা যায়নি' });
+      return sendJson(res, 201, { success: true });
+    } catch (e) { return sendJson(res, 400, { success: false, message: e.message }); }
+  }
+
+  /* Generate Manual Vouchers */
+  if (req.method === 'POST' && url.pathname === '/api/admin/vouchers/create') {
+    try {
+      const { packageId, quantity } = await readBody(req);
+      const { data: pkg } = await supabase.from('packages').select('*').eq('id', packageId).maybeSingle();
+      if (!pkg) return sendJson(res, 400, { success: false, message: 'সঠিক প্যাকেজ দিন' });
+      const count = Math.min(Math.max(Number(quantity) || 1, 1), 20);
+      const list = [];
+      for (let i = 0; i < count; i++) {
+        list.push({
+          voucher_code: createVoucherCode(), payment_id: createId('MANUAL'), device_id: null,
+          package_id: pkg.id, package_name: pkg.name, minutes: pkg.minutes, status: 'ACTIVE'
+        });
+      }
+      const { data, error } = await supabase.from('vouchers').insert(list).select();
+      if (error) return sendJson(res, 500, { success: false, message: 'ভাউচার তৈরি হয়নি' });
+      return sendJson(res, 201, { success: true, vouchers: data });
+    } catch (e) { return sendJson(res, 400, { success: false, message: e.message }); }
+  }
 
   return sendJson(res, 404, { success: false, message: 'পৃষ্ঠা পাওয়া যায়নি' });
 });
