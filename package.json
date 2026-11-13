@@ -1,0 +1,8 @@
+{
+  "name": "helmet-gallery-wifi-v2",
+  "version": "1.0.0",
+  "main": "server.js",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0"
+  }
+}
