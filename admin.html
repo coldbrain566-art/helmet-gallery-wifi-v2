@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Helmet Gallery Admin Panel</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body { margin: 0; padding: 14px; background: #0f172a; color: #f8fafc; }
+    .container { max-width: 720px; margin: 0 auto; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid #334155; padding-bottom: 10px; }
+    .header h1 { font-size: 20px; margin: 0; color: #38bdf8; }
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
+    .stat-card { background: #1e293b; padding: 14px; border-radius: 12px; border: 1px solid #334155; }
+    .stat-card span { font-size: 12px; color: #94a3b8; }
+    .stat-card h2 { margin: 6px 0 0; font-size: 22px; color: #38bdf8; }
+    .tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 14px; padding-bottom: 4px; }
+    .tab-btn { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; padding: 8px 14px; border-radius: 8px; cursor: pointer; white-space: nowrap; font-size: 13px; }
+    .tab-btn.active { background: #0284c7; color: #fff; border-color: #0284c7; font-weight: bold; }
+    .card { background: #1e293b; padding: 14px; border-radius: 12px; border: 1px solid #334155; margin-bottom: 12px; }
+    .item-box { background: #0f172a; padding: 12px; border-radius: 10px; border: 1px solid #334155; margin-bottom: 10px; font-size: 13px; line-height: 1.6; }
+    .btn { padding: 8px 12px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 13px; }
+    .btn-green { background: #16a34a; color: #fff; }
+    .btn-red { background: #dc2626; color: #fff; }
+    .btn-blue { background: #0284c7; color: #fff; }
+    .btn-gray { background: #475569; color: #fff; }
+    input, select { width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; }
+    .badge { padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: bold; }
+    .bg-pending { background: #ca8a04; color: #fff; }
+    .bg-approved { background: #16a34a; color: #fff; }
+    .bg-rejected { background: #dc2626; color: #fff; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+
+  <body>
+  <div class="container">
+    <div class="header">
+      <h1>🛡️ Helmet Gallery Admin</h1>
+      <button class="btn btn-blue" onclick="loadAdminData()">🔄 রিফ্রেশ</button>
+    </div>
+
+    <!-- ড্যাশবোর্ড পরিসংখ্যান -->
+    <div class="stats-grid">
+      <div class="stat-card"><span>পেন্ডিং রিকোয়েস্ট</span><h2 id="stPending">0</h2></div>
+      <div class="stat-card"><span>এই মাসের আয়</span><h2 id="stIncome">0 ৳</h2></div>
+      <div class="stat-card"><span>অনুমোদিত পেমেন্ট</span><h2 id="stApproved">0</h2></div>
+      <div class="stat-card"><span>মোট নিবন্ধিত গ্রাহক</span><h2 id="stCustomers">0</h2></div>
+    </div>
+
+    <!-- ট্যাব মেনু -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showTab('tabPayments', this)">💳 পেমেন্ট যাচাই</button>
+      <button class="tab-btn" onclick="showTab('tabPackages', this)">📦 প্যাকেজ কন্ট্রোল</button>
+      <button class="tab-btn" onclick="showTab('tabVouchers', this)">🎟️ ভাউচার তৈরি</button>
+      <button class="tab-btn" onclick="showTab('tabCustomers', this)">👥 গ্রাহক তালিকা</button>
+    </div>
+
+    <!-- ১. পেমেন্ট রিকোয়েস্ট ট্যাব -->
+    <div id="tabPayments" class="tab-content">
+      <div id="paymentList">লোড হচ্ছে...</div>
+    </div>
+
+    <!-- ২. প্যাকেজ ম্যানেজমেন্ট ট্যাব -->
+    <div id="tabPackages" class="tab-content hidden">
+      <div class="card">
+        <h3 style="margin:0 0 10px; font-size:15px;">নতুন প্যাকেজ যোগ করুন</h3>
+        <input type="text" id="newPkgId" placeholder="প্যাকেজ ID (যেমন: 2h বা 7d)" />
+        <input type="text" id="newPkgName" placeholder="প্যাকেজের নাম (যেমন: ২ ঘণ্টা)" />
+        <input type="number" id="newPkgMin" placeholder="মেয়াদ মিনিটে (যেমন: 120)" />
+        <input type="number" id="newPkgPrice" placeholder="মূল্য টাকায় (যেমন: 10)" />
+        <button class="btn btn-green" style="width:100%;" onclick="addNewPackage()">প্যাকেজ যোগ করুন</button>
+      </div>
+      <div id="packageAdminList"></div>
+    </div>
+
+    <!-- ৩. ভাউচার তৈরি ও তালিকা ট্যাব -->
+    <div id="tabVouchers" class="tab-content hidden">
+      <div class="card">
+        <h3 style="margin:0 0 10px; font-size:15px;">ম্যানুয়াল ভাউচার তৈরি করুন</h3>
+        <select id="voucherPkgSelect"></select>
+        <input type="number" id="voucherQty" value="1" min="1" max="20" placeholder="কয়টি ভাউচার তৈরি করবেন (১-২০)" />
+        <button class="btn btn-blue" style="width:100%;" onclick="createManualVouchers()">ভাউচার তৈরি করুন</button>
+      </div>
+      <div id="voucherList"></div>
+    </div>
+
+    <!-- ৪. গ্রাহক তালিকা ট্যাব -->
+    <div id="tabCustomers" class="tab-content hidden">
+      <input type="text" id="custSearch" placeholder="নাম, মোবাইল বা ডিভাইস ID দিয়ে খুঁজুন..." onkeyup="filterCustomers()" />
+      <div id="customerList"></div>
+    </div>
+  </div>
+
+      <script>
+    let allCustomers = [];
+
+    function showTab(tabId, btn) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById(tabId).classList.remove('hidden');
+      btn.classList.add('active');
+    }
+
+    async function loadAdminData() {
+      try {
+        const res = await fetch('/api/admin/all-data');
+        const data = await res.json();
+        if (!data.success) return;
+
+        document.getElementById('stPending').innerText = data.stats.pending;
+        document.getElementById('stIncome').innerText = data.stats.monthlyIncome + ' ৳';
+        document.getElementById('stApproved').innerText = data.stats.approved;
+        document.getElementById('stCustomers').innerText = data.stats.totalCustomers;
+
+        allCustomers = data.customers || [];
+        renderPayments(data.payments || [], allCustomers);
+        renderPackages(data.packages || []);
+        renderVouchers(data.vouchers || []);
+        renderCustomers(allCustomers);
+      } catch (e) {
+        alert('ডাটা লোড করতে সমস্যা হয়েছে');
+      }
+    }
+
+    function renderPayments(payments, customers) {
+      const box = document.getElementById('paymentList');
+      if (!payments.length) { box.innerHTML = '<div class="card">কোনো পেমেন্ট রিকোয়েস্ট নেই</div>'; return; }
+      box.innerHTML = '';
+
+      payments.forEach(p => {
+        const cust = customers.find(c => c.deviceId === p.deviceId);
+        const custInfo = cust ? `${cust.name} (${cust.phone}) - ${cust.deviceModel}` : `ডিভাইস: ${p.deviceId}`;
+        const badgeClass = p.status === 'APPROVED' ? 'bg-approved' : (p.status === 'REJECTED' ? 'bg-rejected' : 'bg-pending');
+
+        const div = document.createElement('div');
+        div.className = 'item-box';
+        div.innerHTML = `
+          <div style="display:flex; justify-content:space-between;">
+            <strong>📦 ${p.package.name} (${p.package.price} ৳)</strong>
+            <span class="badge ${badgeClass}">${p.status}</span>
+          </div>
+          <div>👤 ${custInfo}</div>
+          <div>🧾 TrxID: <strong style="color:#38bdf8;">${p.transactionId}</strong></div>
+          <div style="font-size:11px; color:#94a3b8;">সময়: ${new Date(p.createdAt).toLocaleString('bn-BD')}</div>
+          ${p.status === 'PENDING' ? `
+            <div style="margin-top:8px; display:flex; gap:8px;">
+              <button class="btn btn-green" onclick="handlePayment('${p.paymentId}', 'APPROVE')">✅ Approve</button>
+              <button class="btn btn-red" onclick="handlePayment('${p.paymentId}', 'REJECT')">❌ Reject</button>
+            </div>
+          ` : ''}
+        `;
+        box.appendChild(div);
+      });
+    }
+
+    async function handlePayment(paymentId, action) {
+      if (!confirm(`আপনি কি নিশ্চিতভাবে ${action} করতে চান?`)) return;
+      const res = await fetch('/api/admin/payment-action', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ paymentId, action })
+      });
+      const data = await res.json();
+      alert(data.message);
+      loadAdminData();
+    }
+
+    function renderPackages(pkgs) {
+      const box = document.getElementById('packageAdminList');
+      const sel = document.getElementById('voucherPkgSelect');
+      box.innerHTML = '';
+      sel.innerHTML = '';
+
+      pkgs.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.innerText = `${p.name} - ${p.price} ৳`;
+        sel.appendChild(opt);
+
+        const div = document.createElement('div');
+        div.className = 'item-box';
+        div.style.display = 'flex';
+        div.style.justifyContent = 'space-between';
+        div.style.alignItems = 'center';
+        div.innerHTML = `
+          <div>
+            <strong>${p.name}</strong> (${p.minutes} মিনিট) - <span style="color:#38bdf8;">${p.price} ৳</span><br>
+            <small style="color:${p.is_active ? '#4ade80' : '#f87171'};">${p.is_active ? '● চালু আছে' : '● বন্ধ আছে'}</small>
+          </div>
+          <button class="btn ${p.is_active ? 'btn-red' : 'btn-green'}" onclick="togglePackage('${p.id}', ${!p.is_active})">
+            ${p.is_active ? 'বন্ধ করুন' : 'চালু করুন'}
+          </button>
+        `;
+        box.appendChild(div);
+      });
+    }
+
+    async function togglePackage(id, newStatus) {
+      await fetch('/api/admin/package-toggle', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, is_active: newStatus })
+      });
+      loadAdminData();
+    }
+
+    async function addNewPackage() {
+      const id = document.getElementById('newPkgId').value.trim();
+      const name = document.getElementById('newPkgName').value.trim();
+      const minutes = document.getElementById('newPkgMin').value;
+      const price = document.getElementById('newPkgPrice').value;
+      if (!id || !name || !minutes || !price) return alert('সবগুলো ঘর পূরণ করুন');
+
+      const res = await fetch('/api/admin/package-add', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, name, minutes, price })
+      });
+      const data = await res.json();
+      if (data.success) {
+        document.getElementById('newPkgId').value = '';
+        document.getElementById('newPkgName').value = '';
+        document.getElementById('newPkgMin').value = '';
+        document.getElementById('newPkgPrice').value = '';
+        loadAdminData();
+      } else {
+        alert(data.message);
+      }
+    }
+
+    async function createManualVouchers() {
+      const packageId = document.getElementById('voucherPkgSelect').value;
+      const quantity = document.getElementById('voucherQty').value;
+      const res = await fetch('/api/admin/vouchers/create', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ packageId, quantity })
+      });
+      const data = await res.json();
+      if (data.success) {
+        alert('নতুন ভাউচার তৈরি হয়েছে!');
+        loadAdminData();
+      } else {
+        alert(data.message);
+      }
+    }
+
+    function renderVouchers(vouchers) {
+      const box = document.getElementById('voucherList');
+      if (!vouchers.length) { box.innerHTML = '<div class="card">কোনো ভাউচার নেই</div>'; return; }
+      box.innerHTML = '';
+      vouchers.forEach(v => {
+        const div = document.createElement('div');
+        div.className = 'item-box';
+        div.innerHTML = `
+          <div style="display:flex; justify-content:space-between;">
+            <strong style="font-size:16px; color:#4ade80; letter-spacing:2px;">${v.voucherCode}</strong>
+            <span class="badge ${v.status === 'EXPIRED' ? 'bg-rejected' : 'bg-approved'}">${v.status}</span>
+          </div>
+          <div>📦 প্যাকেজ: ${v.package.name} | ডিভাইস: ${v.deviceId || 'অব্যবহৃত (নতুন)'}</div>
+          ${v.expiresAt ? `<div style="font-size:11px; color:#fde047;">মেয়াদ শেষ: ${new Date(v.expiresAt).toLocaleString('bn-BD')}</div>` : ''}
+        `;
+        box.appendChild(div);
+      });
+    }
+
+    function renderCustomers(list) {
+      const box = document.getElementById('customerList');
+      if (!list.length) { box.innerHTML = '<div class="card">কোনো নিবন্ধিত গ্রাহক নেই</div>'; return; }
+      box.innerHTML = '';
+      list.forEach(c => {
+        const div = document.createElement('div');
+        div.className = 'item-box';
+        div.innerHTML = `
+          <strong>👤 ${c.name}</strong> (${c.phone})<br>
+          <span>📱 মডেল: ${c.deviceModel} | 🆔 ${c.deviceId}</span>
+        `;
+        box.appendChild(div);
+      });
+    }
+
+    function filterCustomers() {
+      const q = document.getElementById('custSearch').value.toLowerCase();
+      const filtered = allCustomers.filter(c =>
+        c.name.toLowerCase().includes(q) ||
+        c.phone.includes(q) ||
+        c.deviceId.toLowerCase().includes(q)
+      );
+      renderCustomers(filtered);
+    }
+
+    loadAdminData();
+  </script>
+</body>
+</html>
