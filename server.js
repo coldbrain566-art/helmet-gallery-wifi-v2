@@ -183,9 +183,10 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'GET' && url.pathname === '/admin') {
     return fs.readFile('./admin.html', 'utf8', (err, data) => err ? sendJson(res, 500, { success: false, message: 'admin.html তৈরি হয়নি' }) : (res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }), res.end(data)));
   }
-  if (req.method === 'GET' && url.pathname === '/') {
-    return sendJson(res, 200, { status: 'online', service: 'Helmet Gallery Wi-Fi V2' });
+    if (req.method === 'GET' && url.pathname === '/') {
+    return fs.readFile('./portal.html', 'utf8', (err, data) => err ? sendJson(res, 500, { success: false }) : (res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }), res.end(data)));
   }
+
 
   if (req.method === 'GET' && url.pathname === '/api/init') {
     try {
