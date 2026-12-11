@@ -3,1004 +3,581 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>Helmet Gallery | Wi-Fi Portal</title>
-
 <style>
-:root {
-    --bg1: #07131d;
-    --bg2: #10283a;
-    --text: #f7fbff;
-    --muted: #b1c2d0;
-    --border: rgba(255,255,255,.16);
+:root{--bg1:#07131d;--bg2:#10283a;--text:#f7fbff;--muted:#b1c2d0;--border:rgba(255,255,255,.16)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;color:var(--text);font-family:Arial,"Noto Sans Bengali",sans-serif;background:radial-gradient(circle at 5% 5%,rgba(41,151,255,.30),transparent 28%),radial-gradient(circle at 95% 18%,rgba(151,71,255,.20),transparent 25%),radial-gradient(circle at 50% 80%,rgba(0,211,174,.12),transparent 30%),linear-gradient(145deg,var(--bg1),var(--bg2),#081018)}
+.container{width:100%;max-width:680px;margin:auto;padding:20px 14px 45px}
+.header{text-align:center;padding:10px 0 25px}
+.logo{width:220px;max-width:75%;height:auto;display:block;margin:0 auto 10px}
+.tagline{margin:0;color:var(--muted);font-size:14px}
+.card{position:relative;overflow:hidden;padding:20px;border-radius:24px;background:linear-gradient(135deg,rgba(255,255,255,.15),rgba(255,255,255,.045));border:1px solid var(--border);box-shadow:0 15px 40px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.16);backdrop-filter:blur(16px);margin-bottom:20px}
+.card::after{content:"";position:absolute;width:180px;height:60px;top:-25px;right:-40px;border-radius:50%;background:rgba(255,255,255,.06);transform:rotate(-20deg);pointer-events:none}
+.section{margin-top:20px}
+.section-title{text-align:center;margin:30px 0 17px}
+.section-title h2{margin:0;font-size:24px}
+.section-title p{margin:7px 0 0;color:var(--muted);font-size:14px}
+.voucher-title{margin:0;text-align:center;font-size:21px}
+.voucher-text{margin:8px 0 18px;text-align:center;color:var(--muted);font-size:14px}
+.input{width:100%;height:56px;padding:0 17px;border:1px solid rgba(255,255,255,.17);border-radius:16px;outline:none;background:rgba(0,0,0,.16);color:white;font-size:16px;margin-bottom:12px}
+.input:focus{border-color:#43b5ff;box-shadow:0 0 0 4px rgba(67,181,255,.13)}
+.btn{width:100%;min-height:55px;margin-top:12px;padding:12px 18px;border:0;border-radius:16px;color:white;font-size:16px;font-weight:700;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px;transition:.2s ease}
+.btn:active{transform:scale(.98)}
+.btn-login{background:linear-gradient(135deg,#249dff,#006ed8);box-shadow:0 9px 24px rgba(0,126,230,.28)}
+.btn-payment{background:linear-gradient(135deg,#00b894,#008d74);box-shadow:0 9px 24px rgba(0,184,148,.25)}
+.btn-telegram{background:linear-gradient(135deg,#36b9f2,#1687d1);box-shadow:0 8px 22px rgba(34,158,217,.22)}
+.btn-rules{background:linear-gradient(135deg,rgba(132,86,255,.32),rgba(50,130,255,.20));border:1px solid rgba(255,255,255,.15)}
+.message{display:none;margin-top:12px;padding:13px;border-radius:14px;text-align:center;font-size:14px}
+.message.show{display:block}
+.message.success,.alert-success{background:rgba(31,201,133,.14);color:#8df2c2;border:1px solid rgba(31,201,133,.3)}
+.message.error,.alert-error{background:rgba(255,75,75,.15);color:#ffadad;border:1px solid rgba(255,75,75,.3)}
+.alert-info{background:rgba(35,157,255,.18);color:#d1edff;border:1px solid rgba(75,175,255,.20);padding:12px;border-radius:14px;margin-bottom:12px;font-size:14px;text-align:center}
+.packages{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.package,.pkg-item{position:relative;overflow:hidden;min-height:110px;padding:10px 6px;border-radius:19px;text-align:center;cursor:pointer;background:linear-gradient(145deg,rgba(255,255,255,.17),rgba(255,255,255,.045));border:1px solid rgba(255,255,255,.15);box-shadow:0 9px 22px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.17);transition:.2s ease}
+.package::before,.pkg-item::before{content:"";position:absolute;width:120%;height:35px;top:-12px;left:-15px;transform:rotate(-8deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.20),transparent)}
+.package-icon{position:relative;margin-top:8px;font-size:18px}
+.package-price,.pkg-price{position:relative;margin-top:6px;font-size:21px;font-weight:800;color:#fff}
+.package-name,.pkg-name{position:relative;margin-top:5px;color:#c6d6e2;font-size:13px}
+.package:hover,.pkg-item:hover{transform:translateY(-3px)}
+.package.selected,.pkg-item.selected{background:linear-gradient(145deg,rgba(47,164,255,.40),rgba(117,77,255,.22));border-color:#65c1ff;box-shadow:0 0 0 2px rgba(70,180,255,.16),0 12px 28px rgba(0,0,0,.25)}
+.package.selected::after,.pkg-item.selected::after{content:"✓";position:absolute;top:7px;right:9px;width:21px;height:21px;border-radius:50%;background:#36b5ff;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px}
+.selected-info{margin-bottom:13px;padding:13px;text-align:center;border-radius:15px;background:linear-gradient(135deg,rgba(35,157,255,.18),rgba(106,75,255,.10));border:1px solid rgba(75,175,255,.20);color:#d1edff}
+.payment-note{margin:13px 0 0;text-align:center;color:var(--muted);font-size:13px}
+.payment-box{position:relative;overflow:hidden;text-align:center;padding:23px 15px;border-radius:22px;background:linear-gradient(135deg,rgba(255,72,154,.19),rgba(130,70,255,.16),rgba(255,255,255,.06));border:1px solid rgba(255,160,205,.22);box-shadow:0 10px 28px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.16)}
+.payment-box::before{content:"";position:absolute;width:130%;height:40px;top:-15px;left:-15%;transform:rotate(-6deg);background:rgba(255,255,255,.08)}
+.payment-heading{position:relative;margin-bottom:9px;color:#ffd3e7;font-size:17px;font-weight:700}
+.payment-number{position:relative;color:#fff;font-size:27px;font-weight:800;letter-spacing:1px}
+.bkash-only{position:relative;margin-top:9px;color:#ffb0d6;font-size:15px;font-weight:700}
+.or-divider{display:flex;align-items:center;gap:13px;margin:23px 0 19px;color:#c6d4df;font-size:14px}
+.or-divider::before,.or-divider::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.25))}
+.or-divider::after{transform:rotate(180deg)}
+.qr-wrap{padding:12px;border-radius:22px;background:linear-gradient(135deg,rgba(30,180,255,.12),rgba(100,70,255,.10));border:1px solid rgba(90,190,255,.18);text-align:center}
+.qr-image{display:block;width:220px;max-width:100%;height:auto;margin:0 auto;padding:6px;border-radius:16px;background:#fff}
+.qr-text{margin:14px 0 0;text-align:center;color:var(--muted);font-size:14px;line-height:1.6}
+/* RULES POPUP */
+.rules-overlay{display:none;position:fixed;inset:0;z-index:9999;padding:20px;background:rgba(0,0,0,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);align-items:center;justify-content:center}
+.rules-overlay.show{display:flex}
+.rules{position:relative;width:100%;max-width:560px;max-height:82vh;overflow-y:auto;padding:25px 20px;border-radius:24px;background:linear-gradient(135deg,rgba(20,48,67,.97),rgba(8,24,37,.98));border:1px solid rgba(255,255,255,.22);box-shadow:0 20px 60px rgba(0,0,0,.45);color:#d8e3ea;line-height:1.8;font-size:14px}
+.rules h2{margin:0 45px 18px 0;color:#38bdf8;font-size:21px}
+.rules h3{color:#38bdf8;margin-top:18px}
+.rules-close{position:absolute;top:12px;right:12px;width:36px;height:36px;border:1px solid rgba(255,255,255,.2);border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:25px;line-height:1;cursor:pointer}
+.chat-box{max-height:220px;overflow-y:auto;background:rgba(0,0,0,.3);padding:12px;border-radius:14px;margin-bottom:12px;border:1px solid rgba(255,255,255,.1)}
+.msg-cust{text-align:right;margin-bottom:8px}.msg-cust span{background:#0284c7;padding:8px 12px;border-radius:12px;display:inline-block;font-size:14px;color:#fff}
+.msg-admin{text-align:left;margin-bottom:8px}.msg-admin span{background:#334155;padding:8px 12px;border-radius:12px;display:inline-block;font-size:14px;color:#38bdf8}
+.voucher-badge{background:rgba(0,0,0,.4);border:2px dashed #00b894;padding:15px;text-align:center;font-size:24px;font-weight:bold;letter-spacing:3px;color:#8df2c2;border-radius:16px;margin:12px 0}
+.hidden{display:none!important}
+.footer{margin-top:28px;text-align:center;color:#718492;font-size:12px}
+.device-warning{margin:10px auto 0;max-width:560px;padding:11px 13px;border:1px solid rgba(255,190,80,.38);border-radius:13px;background:rgba(255,165,45,.11);color:#ffe0a6;font-size:13px;line-height:1.65;text-align:left}
+.notification-screen{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(3,10,18,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.notification-card{width:100%;max-width:520px;padding:27px 21px;border:1px solid rgba(255,255,255,.18);border-radius:24px;background:linear-gradient(145deg,#17334a,#0b1b29);box-shadow:0 22px 65px rgba(0,0,0,.48);text-align:center}
+.notification-icon{width:62px;height:62px;margin:0 auto 14px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(56,189,248,.15);font-size:30px}
+.notification-icon.success{background:rgba(31,201,133,.16)}.notification-icon.error{background:rgba(255,75,75,.16)}
+.notification-card h2{margin:0 0 12px;font-size:21px;color:#fff}.notification-card p{margin:0;color:#d3e2ed;font-size:15px;line-height:1.75;white-space:pre-line;overflow-wrap:anywhere}
+.notification-extra{margin-top:15px;padding:13px;border-radius:14px;background:rgba(0,0,0,.22);color:#8df2c2;font-size:21px;font-weight:800;letter-spacing:2px;overflow-wrap:anywhere}
+.notification-card .btn{margin-top:17px}.notification-card .btn-secondary{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.17)}
+@media(max-width:430px){.notification-card{padding:24px 17px}.notification-card h2{font-size:19px}}
+@media(max-width:430px){.container{padding:16px 10px 35px}.card{padding:17px;border-radius:21px}.package-price{font-size:19px}.payment-number{font-size:23px}.logo{width:220px;max-width:82%}}
+
+/* Compact animated brand header */
+.header{padding:0 0 12px}
+.logo{
+  width:min(310px,88vw);
+  height:150px;
+  object-fit:cover;
+  object-position:center;
+  display:block;
+  margin:0 auto -8px;
+  transform-style:preserve-3d;
+  transform-origin:center center;
+  filter:drop-shadow(0 12px 18px rgba(0,0,0,.28));
+  animation:helmetLogo3D 5s ease-in-out infinite;
+  will-change:transform;
+}
+@keyframes helmetLogo3D{
+  0%,100%{transform:perspective(850px) rotateY(-7deg) rotateX(2deg) translateY(0) scale(1.02)}
+  50%{transform:perspective(850px) rotateY(7deg) rotateX(-2deg) translateY(-7px) scale(1.06)}
+}
+@media(max-width:430px){
+  .logo{width:min(300px,88vw);height:142px;margin-bottom:-8px}
+  .header{padding-bottom:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  .logo{animation:none}
 }
 
-* {
-    box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
-}
-
-html {
-    scroll-behavior: smooth;
-}
-
-body {
-    margin: 0;
-    min-height: 100vh;
-    color: var(--text);
-    font-family: Arial, "Noto Sans Bengali", sans-serif;
-    background:
-        radial-gradient(circle at 5% 5%, rgba(41,151,255,.30), transparent 28%),
-        radial-gradient(circle at 95% 18%, rgba(151,71,255,.20), transparent 25%),
-        radial-gradient(circle at 50% 80%, rgba(0,211,174,.12), transparent 30%),
-        linear-gradient(145deg, var(--bg1), var(--bg2), #081018);
-}
-
-.container {
-    width: 100%;
-    max-width: 680px;
-    margin: auto;
-    padding: 20px 14px 45px;
-}
-
-/* =========================
-   HEADER
-========================= */
-
-.header {
-    text-align: center;
-    padding: 10px 0 25px;
-}
-
-.logo {
-    width: 220px;
-    max-width: 75%;
-    height: auto;
-    display: block;
-    margin: 0 auto 10px;
-}
-
-.tagline {
-    margin: 0;
-    color: var(--muted);
-    font-size: 14px;
-}
-
-/* =========================
-   GLASS CARD
-========================= */
-
-.card {
-    position: relative;
-    overflow: hidden;
-    padding: 20px;
-    border-radius: 24px;
-    background: linear-gradient(135deg, rgba(255,255,255,.15), rgba(255,255,255,.045));
-    border: 1px solid var(--border);
-    box-shadow: 0 15px 40px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.16);
-    backdrop-filter: blur(16px);
-    margin-bottom: 20px;
-}
-
-.card::after {
-    content: "";
-    position: absolute;
-    width: 180px;
-    height: 60px;
-    top: -25px;
-    right: -40px;
-    border-radius: 50%;
-    background: rgba(255,255,255,.06);
-    transform: rotate(-20deg);
-    pointer-events: none;
-}
-
-.section {
-    margin-top: 20px;
-}
-
-.section-title {
-    text-align: center;
-    margin: 30px 0 17px;
-}
-
-.section-title h2 {
-    margin: 0;
-    font-size: 24px;
-}
-
-.section-title p {
-    margin: 7px 0 0;
-    color: var(--muted);
-    font-size: 14px;
-}
-
-/* =========================
-   VOUCHER
-========================= */
-
-.voucher-title {
-    margin: 0;
-    text-align: center;
-    font-size: 21px;
-}
-
-.voucher-text {
-    margin: 8px 0 18px;
-    text-align: center;
-    color: var(--muted);
-    font-size: 14px;
-}
-
-/* =========================
-   INPUT
-========================= */
-
-.input {
-    width: 100%;
-    height: 56px;
-    padding: 0 17px;
-    border: 1px solid rgba(255,255,255,.17);
-    border-radius: 16px;
-    outline: none;
-    background: rgba(0,0,0,.16);
-    color: white;
-    font-size: 16px;
-    margin-bottom: 12px;
-}
-
-.input:focus {
-    border-color: #43b5ff;
-    box-shadow: 0 0 0 4px rgba(67,181,255,.13);
-}
-
-/* =========================
-   BUTTON
-========================= */
-
-.btn {
-    width: 100%;
-    min-height: 55px;
-    margin-top: 12px;
-    padding: 12px 18px;
-    border: none;
-    border-radius: 16px;
-    color: white;
-    font-size: 16px;
-    font-weight: 700;
-    cursor: pointer;
-    text-decoration: none;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    transition: .2s ease;
-}
-
-.btn:active {
-    transform: scale(.98);
-}
-
-.btn-login {
-    background: linear-gradient(135deg, #249dff, #006ed8);
-    box-shadow: 0 9px 24px rgba(0,126,230,.28);
-}
-
-.btn-payment {
-    background: linear-gradient(135deg, #00b894, #008d74);
-    box-shadow: 0 9px 24px rgba(0,184,148,.25);
-}
-
-.btn-telegram {
-    background: linear-gradient(135deg, #36b9f2, #1687d1);
-    box-shadow: 0 8px 22px rgba(34,158,217,.22);
-}
-
-.btn-rules {
-    background: linear-gradient(135deg, rgba(132,86,255,.32), rgba(50,130,255,.20));
-    border: 1px solid rgba(255,255,255,.15);
-}
-
-/* =========================
-   MESSAGE & ALERTS
-========================= */
-
-.message {
-    display: none;
-    margin-top: 12px;
-    padding: 13px;
-    border-radius: 14px;
-    text-align: center;
-    font-size: 14px;
-}
-
-.message.show {
-    display: block;
-}
-
-.message.success, .alert-success {
-    background: rgba(31,201,133,.14);
-    color: #8df2c2;
-    border: 1px solid rgba(31,201,133,.3);
-}
-
-.message.error, .alert-error {
-    background: rgba(255,75,75,.15);
-    color: #ffadad;
-    border: 1px solid rgba(255,75,75,.3);
-}
-
-.alert-info {
-    background: rgba(35,157,255,.18);
-    color: #d1edff;
-    border: 1px solid rgba(75,175,255,.20);
-    padding: 12px;
-    border-radius: 14px;
-    margin-bottom: 12px;
-    font-size: 14px;
-    text-align: center;
-}
-
-/* =========================
-   PACKAGE (3-COLUMN GRID)
-========================= */
-
-.packages {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 11px;
-}
-
-.package, .pkg-item {
-    position: relative;
-    overflow: hidden;
-    min-height: 110px;
-    padding: 10px 6px;
-    border-radius: 19px;
-    text-align: center;
-    cursor: pointer;
-    background: linear-gradient(145deg, rgba(255,255,255,.17), rgba(255,255,255,.045));
-    border: 1px solid rgba(255,255,255,.15);
-    box-shadow: 0 9px 22px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.17);
-    transition: .2s ease;
-}
-
-.package::before, .pkg-item::before {
-    content: "";
-    position: absolute;
-    width: 120%;
-    height: 35px;
-    top: -12px;
-    left: -15px;
-    transform: rotate(-8deg);
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,.20), transparent);
-}
-
-.package-icon {
-    position: relative;
-    margin-top: 8px;
-    font-size: 18px;
-}
-
-.package-price, .pkg-price {
-    position: relative;
-    margin-top: 6px;
-    font-size: 21px;
-    font-weight: 800;
-    color: #ffffff;
-}
-
-.package-name, .pkg-name {
-    position: relative;
-    margin-top: 5px;
-    color: #c6d6e2;
-    font-size: 13px;
-}
-
-.package:hover, .pkg-item:hover {
-    transform: translateY(-3px);
-}
-
-.package.selected, .pkg-item.selected {
-    background: linear-gradient(145deg, rgba(47,164,255,.40), rgba(117,77,255,.22));
-    border-color: #65c1ff;
-    box-shadow: 0 0 0 2px rgba(70,180,255,.16), 0 12px 28px rgba(0,0,0,.25);
-}
-
-.package.selected::after, .pkg-item.selected::after {
-    content: "✓";
-    position: absolute;
-    top: 7px;
-    right: 9px;
-    width: 21px;
-    height: 21px;
-    border-radius: 50%;
-    background: #36b5ff;
-    color: white;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 12px;
-}
-
-/* =========================
-   PAYMENT REQUEST INFO
-========================= */
-
-.selected-info {
-    margin-bottom: 13px;
-    padding: 13px;
-    text-align: center;
-    border-radius: 15px;
-    background: linear-gradient(135deg, rgba(35,157,255,.18), rgba(106,75,255,.10));
-    border: 1px solid rgba(75,175,255,.20);
-    color: #d1edff;
-}
-
-.payment-note {
-    margin: 13px 0 0;
-    text-align: center;
-    color: var(--muted);
-    font-size: 13px;
-}
-
-/* =========================
-   PAYMENT INFORMATION BOX
-========================= */
-
-.payment-box {
-    position: relative;
-    overflow: hidden;
-    text-align: center;
-    padding: 23px 15px;
-    border-radius: 22px;
-    background: linear-gradient(135deg, rgba(255,72,154,.19), rgba(130,70,255,.16), rgba(255,255,255,.06));
-    border: 1px solid rgba(255,160,205,.22);
-    box-shadow: 0 10px 28px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.16);
-}
-
-.payment-box::before {
-    content: "";
-    position: absolute;
-    width: 130%;
-    height: 40px;
-    top: -15px;
-    left: -15%;
-    transform: rotate(-6deg);
-    background: rgba(255,255,255,.08);
-}
-
-.payment-heading {
-    position: relative;
-    margin-bottom: 9px;
-    color: #ffd3e7;
-    font-size: 17px;
-    font-weight: 700;
-}
-
-.payment-number {
-    position: relative;
-    color: white;
-    font-size: 27px;
-    font-weight: 800;
-    letter-spacing: 1px;
-}
-
-.bkash-only {
-    position: relative;
-    margin-top: 9px;
-    color: #ffb0d6;
-    font-size: 15px;
-    font-weight: 700;
-}
-
-/* OR DIVIDER */
-
-.or-divider {
-    display: flex;
-    align-items: center;
-    gap: 13px;
-    margin: 23px 0 19px;
-    color: #c6d4df;
-    font-size: 14px;
-}
-
-.or-divider::before,
-.or-divider::after {
-    content: "";
-    flex: 1;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,.25));
-}
-
-.or-divider::after {
-    transform: rotate(180deg);
-}
-
-/* QR */
-
-.qr-wrap {
-    padding: 12px;
-    border-radius: 22px;
-    background: linear-gradient(135deg, rgba(30,180,255,.12), rgba(100,70,255,.10));
-    border: 1px solid rgba(90,190,255,.18);
-    text-align: center;
-}
-
-.qr-image {
-    display: block;
-    width: 220px;
-    max-width: 100%;
-    height: auto;
-    margin: 0 auto;
-    padding: 6px;
-    border-radius: 16px;
-    background: white;
-}
-
-.qr-text {
-    margin: 14px 0 0;
-    text-align: center;
-    color: var(--muted);
-    font-size: 14px;
-    line-height: 1.6;
-}
-
-/* =========================
-   RULES & CHAT
-========================= */
-
-.rules {
-    display: none;
-    margin-top: 12px;
-    padding: 20px;
-    border-radius: 20px;
-    background: rgba(255,255,255,.07);
-    border: 1px solid var(--border);
-    color: #d8e3ea;
-    line-height: 1.8;
-    font-size: 14px;
-}
-
-.rules.show {
-    display: block;
-}
-
-.chat-box {
-    max-height: 220px;
-    overflow-y: auto;
-    background: rgba(0,0,0,0.3);
-    padding: 12px;
-    border-radius: 14px;
-    margin-bottom: 12px;
-    border: 1px solid rgba(255,255,255,0.1);
-}
-
-.msg-cust { text-align: right; margin-bottom: 8px; }
-.msg-cust span { background: #0284c7; padding: 8px 12px; border-radius: 12px; display: inline-block; font-size: 14px; color: #fff; }
-.msg-admin { text-align: left; margin-bottom: 8px; }
-.msg-admin span { background: #334155; padding: 8px 12px; border-radius: 12px; display: inline-block; font-size: 14px; color: #38bdf8; }
-
-.voucher-badge {
-    background: rgba(0,0,0,0.4);
-    border: 2px dashed #00b894;
-    padding: 15px;
-    text-align: center;
-    font-size: 24px;
-    font-weight: bold;
-    letter-spacing: 3px;
-    color: #8df2c2;
-    border-radius: 16px;
-    margin: 12px 0;
-}
-
-.hidden { display: none !important; }
-
-.footer {
-    margin-top: 28px;
-    text-align: center;
-    color: #718492;
-    font-size: 12px;
-}
-
-/* MOBILE RESPONSIVE */
-@media (max-width: 430px) {
-    .container { padding: 16px 10px 35px; }
-    .card { padding: 17px; border-radius: 21px; }
-    .package-price { font-size: 19px; }
-    .payment-number { font-size: 23px; }
-}
 </style>
 </head>
-
 <body>
-
 <div class="container">
+<header class="header">
+<img src="/logo.png" class="logo" alt="Helmet Gallery">
+<h1 style="margin:5px 0;font-size:22px;color:#38bdf8;">Welcome to Helmet Gallery WI-FI ZONE</h1>
+<p class="tagline" id="deviceTag">ডিভাইস শনাক্ত হচ্ছে...</p>
+<p class="device-warning">সতর্কতাঃ আপনার ডিভাইসের Wi-Fi MAC Address Random করা থাকলে, Wi-Fi সেটিংসে গিয়ে এই নেটওয়ার্ক এর জন্য 'Private Mac' সিলেক্ট করে রিকোয়েস্ট করুন।</p>
+</header>
 
-    <!-- HEADER -->
-    <header class="header">
-        <img src="/logo.png" class="logo" alt="Helmet Gallery" onerror="this.style.display='none'">
-        <h1 style="margin: 5px 0; font-size: 22px; color: #38bdf8;">Helmet Gallery Wi-Fi</h1>
-        <p class="tagline" id="deviceTag">ডিভাইস শনাক্ত হচ্ছে...</p>
-    </header>
+<section class="card">
+<h2 class="voucher-title">🎟️ ভাউচার কোড দিয়ে ইন্টারনেট চালু</h2>
+<p class="voucher-text">আপনার ৬ অক্ষরের ভাউচার কোড লিখে লগইন করুন</p>
+<div id="voucherInputArea">
+<input class="input" id="voucherCodeInput" type="text" placeholder="ভাউচার কোড লিখুন" autocomplete="off" required>
+<button class="btn btn-login" onclick="verifyVoucher()">⚡ যাচাই ও চালু করুন</button>
+</div>
+<div id="voucherRegArea" class="hidden" style="margin-top:12px;">
+<input class="input" type="text" id="vRegName" placeholder="আপনার পূর্ণ নাম">
+<input class="input" type="tel" id="vRegPhone" placeholder="মোবাইল নম্বর (যেমন: 017xxxxxxxx)">
+<input class="input" type="text" id="vRegModel" placeholder="মোবাইল/ডিভাইস মডেল (যেমন: Redmi Note 12)">
+<button class="btn btn-payment" onclick="registerAndActivateVoucher()">✓ নিবন্ধন ও ইন্টারনেট চালু</button>
+</div>
+<div id="voucherResultArea" class="hidden">
+<div id="voucherResultMsg" class="message"></div>
+<button id="voucherStartNetBtn" class="btn btn-login hidden" style="margin-top:12px;" onclick="connectRouterInternet()">🌐 ইন্টারনেট চালু করুন</button>
+<button class="btn btn-rules" style="margin-top:8px;" onclick="resetVoucherBox()">↩️ ফিরে যান</button>
+</div>
+<div id="voucherMessage" class="message"></div>
+</section>
 
+<div class="section-title"><h2>🌐 ইন্টারনেট প্যাকেজ</h2><p>আপনার প্রয়োজন অনুযায়ী একটি প্যাকেজ নির্বাচন করুন</p></div>
+<section class="packages" id="packages"><p style="grid-column:1/4;text-align:center;color:#b1c2d0">প্যাকেজ লোড হচ্ছে...</p></section>
 
-    <!-- 1. VOUCHER LOGIN SECTION -->
-    <section class="card">
-        <h2 class="voucher-title">🎟️ ভাউচার কোড দিয়ে ইন্টারনেট চালু</h2>
-        <p class="voucher-text">আপনার ৬ অক্ষরের ভাউচার কোড লিখে লগইন করুন</p>
+<section class="card section" id="paymentSection">
+<div class="section-title" style="margin:0 0 16px"><h2>💳 পেমেন্ট রিকোয়েস্ট</h2><p>পেমেন্ট করার পর Transaction ID দিন</p></div>
+<div class="selected-info" id="selectedPackage">প্রথমে উপরের তালিকা থেকে একটি প্যাকেজ নির্বাচন করুন</div>
+<div id="paymentFormArea">
+<input class="input" id="trxIdInput" type="text" placeholder="bKash Transaction ID (যেমন: BJK78X9...)" autocomplete="off">
+<button class="btn btn-payment" onclick="submitPaymentRequest()">✓ পেমেন্ট রিকোয়েস্ট পাঠান</button>
+</div>
+<div id="paymentRegArea" class="hidden" style="margin-top:12px;">
+<input class="input" type="text" id="pRegName" placeholder="আপনার পূর্ণ নাম">
+<input class="input" type="tel" id="pRegPhone" placeholder="মোবাইল নম্বর">
+<input class="input" type="text" id="pRegModel" placeholder="মোবাইল/ডিভাইস মডেল">
+<button class="btn btn-payment" onclick="submitPaymentWithReg()">✓ তথ্যসহ রিকোয়েস্ট জমা দিন</button>
+</div>
+<div id="paymentStatusArea" class="hidden" style="margin-top:12px;">
+<div id="paymentStatusMsg" class="message"></div>
+<div id="approvedVoucherBox" class="hidden">
+<div class="voucher-badge" id="assignedVoucherCode">------</div>
+<p style="font-size:13px;color:#fde047;text-align:center;margin:6px 0 12px;">⚠️ এই ভাউচার কোডটি মেয়াদ থাকা পর্যন্ত সংরক্ষণ করে রাখুন।</p>
+<button class="btn btn-login" onclick="connectRouterInternet()">🌐 ইন্টারনেট চালু করুন</button>
+</div>
+<button id="paymentResetBtn" class="btn btn-rules hidden" style="margin-top:10px;" onclick="resetPaymentBox()">↩️ নতুন রিকোয়েস্ট</button>
+</div>
+<div id="paymentMessage" class="message"></div>
+<p class="payment-note">Payment Request পাঠানোর পর অ্যাডমিন যাচাই করে ভাউচার প্রদান করবেন।</p>
+</section>
 
-        <div id="voucherInputArea">
-            <input class="input" id="voucherCodeInput" type="text" placeholder="ভাউচার কোড লিখুন" autocomplete="off" required>
-            <button class="btn btn-login" onclick="verifyVoucher()">⚡ যাচাই ও চালু করুন</button>
-        </div>
+<section class="card section">
+<div class="payment-box">
+<div class="payment-heading">💳 পেমেন্ট অপশন সমূহঃ</div>
+<div class="payment-number">☎️ ০১৯ ৭৭ ৮০ ১০ ১০</div>
+<div class="bkash-only">💰 শুধুমাত্র বিকাশ পার্সোনাল থেকে পেমেন্ট করুন</div>
+</div>
+<div class="or-divider"><span>অথবা</span></div>
+<div class="qr-wrap">
+<img src="/bangla-qr.png" class="qr-image" alt="Bangla QR Payment">
+<p class="qr-text">বাংলা QR স্ক্যান এর মাধ্যমে যেকোনো ব্যাংকিং অ্যাপ থেকে পেমেন্ট করুন।</p>
+</div>
+</section>
 
-        <!-- নতুন গ্রাহক নিবন্ধন ফর্ম (ভাউচারের জন্য) -->
-        <div id="voucherRegArea" class="hidden" style="margin-top:12px;">
-            <div class="alert-info">ভাউচারটি সঠিক! প্রথমবার ব্যবহারের জন্য নিচের তথ্য দিন:</div>
-            <input class="input" type="text" id="vRegName" placeholder="আপনার পূর্ণ নাম">
-            <input class="input" type="tel" id="vRegPhone" placeholder="মোবাইল নম্বর (যেমন: 017xxxxxxxx)">
-            <input class="input" type="text" id="vRegModel" placeholder="মোবাইল/ডিভাইস মডেল (যেমন: Redmi Note 12)">
-            <button class="btn btn-payment" onclick="registerAndActivateVoucher()">✓ নিবন্ধন ও ইন্টারনেট চালু</button>
-        </div>
+<section class="section">
+<button type="button" class="btn btn-telegram" onclick="toggleChat()">💬 অ্যাডমিনের সাথে লাইভ চ্যাট করুন</button>
+<div id="chatContainer" class="hidden card section" style="margin-top:12px;background:rgba(7,19,29,.95);">
+<div id="chatMessages" class="chat-box"><p style="font-size:12px;color:#b1c2d0;text-align:center;">মেসেজ লোড হচ্ছে...</p></div>
+<input class="input" type="text" id="chatInput" placeholder="আপনার সমস্যা বা প্রশ্ন লিখুন..." style="margin-bottom:8px;">
+<button class="btn btn-login" onclick="sendChatMessage()">পাঠান</button>
+</div>
+</section>
 
-        <!-- ভাউচার ফলাফল মেসেজ -->
-        <div id="voucherResultArea" class="hidden">
-            <div id="voucherResultMsg" class="message"></div>
-            <button id="voucherStartNetBtn" class="btn btn-login hidden" style="margin-top:12px;" onclick="connectRouterInternet()">🌐 ইন্টারনেট চালু করুন</button>
-            <button class="btn btn-rules" style="margin-top:8px;" onclick="resetVoucherBox()">↩️ ফিরে যান</button>
-        </div>
-        
-        <div id="voucherMessage" class="message"></div>
-    </section>
+<section class="section">
+<button type="button" class="btn btn-rules" id="rulesButton">📋 ব্যবহারের বিধি ও শর্তাবলী</button>
+</section>
 
-
-    <!-- 2. PACKAGES SECTION -->
-    <div class="section-title">
-        <h2>🌐 ইন্টারনেট প্যাকেজ</h2>
-        <p>আপনার প্রয়োজন অনুযায়ী একটি প্যাকেজ নির্বাচন করুন</p>
-    </div>
-
-    <section class="packages" id="packages">
-        <p style="grid-column:1/4;text-align:center;color:#b1c2d0">প্যাকেজ লোড হচ্ছে...</p>
-    </section>
-
-
-    <!-- 3. PAYMENT REQUEST SECTION -->
-    <section class="card section" id="paymentSection">
-        <div class="section-title" style="margin:0 0 16px">
-            <h2>💳 পেমেন্ট রিকোয়েস্ট</h2>
-            <p>পেমেন্ট করার পর Transaction ID দিন</p>
-        </div>
-
-        <div class="selected-info" id="selectedPackage">
-            প্রথমে উপরের তালিকা থেকে একটি প্যাকেজ নির্বাচন করুন
-        </div>
-
-        <div id="paymentFormArea">
-            <input class="input" id="trxIdInput" type="text" placeholder="bKash Transaction ID (যেমন: BJK78X9...)" autocomplete="off">
-            <button class="btn btn-payment" onclick="submitPaymentRequest()">✓ পেমেন্ট রিকোয়েস্ট পাঠান</button>
-        </div>
-
-        <!-- নতুন গ্রাহক নিবন্ধন ফর্ম (পেমেন্টের জন্য) -->
-        <div id="paymentRegArea" class="hidden" style="margin-top:12px;">
-            <div class="alert-info">নতুন গ্রাহক হিসেবে নিবন্ধন সম্পন্ন করতে নিচের তথ্য দিন:</div>
-            <input class="input" type="text" id="pRegName" placeholder="আপনার পূর্ণ নাম">
-            <input class="input" type="tel" id="pRegPhone" placeholder="মোবাইল নম্বর">
-            <input class="input" type="text" id="pRegModel" placeholder="মোবাইল/ডিভাইস মডেল">
-            <button class="btn btn-payment" onclick="submitPaymentWithReg()">✓ তথ্যসহ রিকোয়েস্ট জমা দিন</button>
-        </div>
-
-        <!-- পেমেন্ট স্ট্যাটাস ও অ্যাডমিন অ্যাপ্রুভাল রেজাল্ট -->
-        <div id="paymentStatusArea" class="hidden" style="margin-top:12px;">
-            <div id="paymentStatusMsg" class="message"></div>
-            <div id="approvedVoucherBox" class="hidden">
-                <div class="voucher-badge" id="assignedVoucherCode">------</div>
-                <p style="font-size:13px; color:#fde047; text-align:center; margin:6px 0 12px;">
-                    ⚠️ এই ভাউচার কোডটি মেয়াদ থাকা পর্যন্ত সংরক্ষণ করে রাখুন।
-                </p>
-                <button class="btn btn-login" onclick="connectRouterInternet()">🌐 ইন্টারনেট চালু করুন</button>
-            </div>
-            <button id="paymentResetBtn" class="btn btn-rules hidden" style="margin-top:10px;" onclick="resetPaymentBox()">↩️ নতুন রিকোয়েস্ট</button>
-        </div>
-
-        <div id="paymentMessage" class="message"></div>
-        <p class="payment-note">
-            Payment Request পাঠানোর পর অ্যাডমিন যাচাই করে ভাউচার প্রদান করবেন।
-        </p>
-    </section>
-
-
-    <!-- 4. PAYMENT INFORMATION (bKash & Bangla QR) -->
-    <section class="card section">
-        <div class="payment-box">
-            <div class="payment-heading">
-                💳 পেমেন্ট অপশন সমূহ
-            </div>
-            <div class="payment-number">
-                ☎️ ০১৯ ৭৭ ৮০ ১০ ১০
-            </div>
-            <div class="bkash-only">
-               💰 শুধুমাত্র বিকাশ পার্সোনাল থেকে পেমেন্ট করুন
-            </div>
-        </div>
-
-        <div class="or-divider">
-            <span>অথবা</span>
-        </div>
-
-        <div class="qr-wrap">
-            <img src="/bangla-qr.png" class="qr-image" alt="Bangla QR Payment" onerror="this.style.display='none'">
-            <p class="qr-text">
-                বাংলা QR-এর মাধ্যমে যেকোনো ব্যাংকিং অ্যাপ থেকে পেমেন্ট করুন।
-            </p>
-        </div>
-    </section>
-
-
-    <!-- 5. LIVE CHAT / TELEGRAM SECTION -->
-    <section class="section">
-        <button type="button" class="btn btn-telegram" onclick="toggleChat()">
-            💬 অ্যাডমিনের সাথে লাইভ চ্যাট করুন
-        </button>
-
-        <div id="chatContainer" class="hidden card section" style="margin-top:12px; background: rgba(7,19,29,0.95);">
-            <h3 style="margin-top:0; color:#38bdf8; font-size:16px; text-align:center;">সরাসরি অ্যাডমিনের সাথে কথা বলুন</h3>
-            <div id="chatMessages" class="chat-box">
-                <p style="font-size:12px; color:#b1c2d0; text-align:center;">মেসেজ লোড হচ্ছে...</p>
-            </div>
-            <input class="input" type="text" id="chatInput" placeholder="আপনার সমস্যা বা প্রশ্ন লিখুন..." style="margin-bottom:8px;">
-            <button class="btn btn-login" onclick="sendChatMessage()">পাঠান</button>
-        </div>
-    </section>
-
-
-    <!-- 6. RULES -->
-    <section class="section">
-        <button type="button" class="btn btn-rules" id="rulesButton">
-            📋 ব্যবহারের বিধি ও শর্তাবলী
-        </button>
-
-        <div class="rules" id="rules">
-            <h3>Privacy</h3>
-            <p>
-                Wi-Fi ব্যবহারের সময় Login ও নেটওয়ার্ক পরিচালনার জন্য প্রয়োজনীয় তথ্য সিস্টেমে সংরক্ষণ করা হতে পারে। এই তথ্য সিস্টেমের নিরাপত্তা, সেবা পরিচালনা এবং অপব্যবহার প্রতিরোধের কাজে ব্যবহার করা হবে।
-            </p>
-            <h3>Wi-Fi ব্যবহারের নিয়ম</h3>
-            <p>
-                এই Wi-Fi connection কোনো অবৈধ, ক্ষতিকর বা অন্যের ক্ষতি হয় এমন কার্যক্রমের জন্য ব্যবহার করা যাবে না। কোনো ধরনের hacking, fraud, malware বা network-এর অপব্যবহার করা যাবে না।
-            </p>
-            <h3>Voucher নিয়ম</h3>
-            <p>
-                প্রতিটি Voucher শুধুমাত্র একটি নির্দিষ্ট ডিভাইসে ব্যবহারযোগ্য। Voucher-এর মেয়াদ প্রথম সফল Login থেকে গণনা শুরু হবে।
-            </p>
-            <h3>Internet Package</h3>
-            <p>
-                প্রতিটি Package-এর নির্দিষ্ট মেয়াদ ও speed limit অনুযায়ী Internet access প্রদান করা হবে।
-            </p>
-            <h3>সেবা বন্ধ করার অধিকার</h3>
-            <p>
-                কোনো ব্যবহারকারী নিয়ম ভঙ্গ করলে Helmet Gallery কর্তৃপক্ষ তার Internet access বন্ধ করতে পারবে।
-            </p>
-        </div>
-    </section>
-
-
-    <footer class="footer">
-        © Helmet Gallery Wi-Fi
-    </footer>
-
+<div class="rules-overlay" id="rulesOverlay" aria-hidden="true">
+<div class="rules" id="rules" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+<button type="button" class="rules-close" id="rulesClose" aria-label="বন্ধ করুন">×</button>
+<h2 id="rulesTitle">ব্যবহারের বিধি ও শর্তাবলী</h2>
+<h3>Privacy</h3>
+<p>Wi-Fi ব্যবহারের সময় Login ও নেটওয়ার্ক পরিচালনার জন্য প্রয়োজনীয় তথ্য সিস্টেমে সংরক্ষণ করা হতে পারে। এই তথ্য সিস্টেমের নিরাপত্তা, সেবা পরিচালনা এবং অপব্যবহার প্রতিরোধের কাজে ব্যবহার করা হবে।</p>
+<h3>Wi-Fi ব্যবহারের নিয়ম</h3>
+<p>এই Wi-Fi connection কোনো অবৈধ, ক্ষতিকর বা অন্যের ক্ষতি হয় এমন কার্যক্রমের জন্য ব্যবহার করা যাবে না। কোনো ধরনের hacking, fraud, malware বা network-এর অপব্যবহার করা যাবে না।</p>
+<h3>Voucher নিয়ম</h3>
+<p>প্রতিটি Voucher শুধুমাত্র একটি নির্দিষ্ট ডিভাইসে ব্যবহারযোগ্য। Voucher-এর মেয়াদ প্রথম সফল Login থেকে গণনা শুরু হবে।</p>
+<h3>Internet Package</h3>
+<p>প্রতিটি Package-এর নির্দিষ্ট মেয়াদ ও speed limit অনুযায়ী Internet access প্রদান করা হবে।</p>
+<h3>সেবা বন্ধ করার অধিকার</h3>
+<p>কোনো ব্যবহারকারী নিয়ম ভঙ্গ করলে Helmet Gallery কর্তৃপক্ষ তার Internet access বন্ধ করতে পারবে।</p>
+</div>
 </div>
 
+<footer class="footer">© Helmet Gallery Wi-Fi</footer>
+</div>
+
+<div id="notificationScreen" class="notification-screen hidden" role="dialog" aria-modal="true" aria-labelledby="notificationTitle">
+  <div class="notification-card">
+    <div id="notificationIcon" class="notification-icon">ℹ️</div>
+    <h2 id="notificationTitle">নোটিফিকেশন</h2>
+    <p id="notificationText"></p>
+    <div id="notificationExtra" class="notification-extra hidden"></div>
+    <button id="notificationAction" class="btn btn-login hidden" type="button"></button>
+    <button id="notificationBack" class="btn btn-secondary" type="button">↩️ মূল পোর্টালে ফিরে যান</button>
+  </div>
+</div>
 
 <script>
-    const urlParams = new URLSearchParams(window.location.search);
-    const cudyMac = urlParams.get('mac') || '';
-    const uamIp = urlParams.get('uamip') || '10.1.30.1';
-    const uamPort = urlParams.get('uamport') || '3990';
-    const routerName = urlParams.get('router') || 'Cudy-M1300';
+const urlParams=new URLSearchParams(window.location.search);
+const fasContext=window.HG_FAS_CONTEXT||{};
+const clientMac=(fasContext.clientMac||urlParams.get('clientmac')||urlParams.get('mac')||'').trim().toLowerCase();
+const cudyMac=clientMac;
+const uamIp=urlParams.get('uamip')||'10.1.30.1';
+const uamPort=urlParams.get('uamport')||'3990';
+const routerName=fasContext.routerName||urlParams.get('router')||'Helmet Gallery';
+const fasTicket=fasContext.fasTicket||'';
 
-    function getDeviceId() {
-        if (cudyMac) {
-            localStorage.setItem('hg_device_id', cudyMac.toUpperCase());
-            return cudyMac.toUpperCase();
+function getDeviceId(){
+  if(clientMac&&/^([0-9a-f]{2}:){5}[0-9a-f]{2}$/.test(clientMac)){
+    localStorage.setItem('hg_device_id',clientMac.toUpperCase());
+    return clientMac.toUpperCase();
+  }
+  let saved=localStorage.getItem('hg_device_id');
+  if(!saved){
+    saved='DEV-'+Math.random().toString(36).substring(2,10).toUpperCase();
+    localStorage.setItem('hg_device_id',saved);
+  }
+  return saved;
+}
+
+const deviceId=getDeviceId();
+document.getElementById('deviceTag').innerText='ডিভাইস ID: '+deviceId;
+
+let selectedPackageId='',selectedPackage=null;
+let activePaymentId=localStorage.getItem('hg_pending_payment')||'';
+let activeVoucherCode=localStorage.getItem('hg_active_voucher')||'';
+let statusTimer=null,chatTimer=null,autoAuthTried=false;
+let notificationActionHandler=null,notificationBackHandler=null;
+
+function showNotification(title,message,type='info',actionLabel='',actionHandler=null,backHandler=null,extra=''){
+  const screen=document.getElementById('notificationScreen');
+  const icon=document.getElementById('notificationIcon');
+  document.getElementById('notificationTitle').textContent=title||'নোটিফিকেশন';
+  document.getElementById('notificationText').textContent=message||'';
+  icon.className='notification-icon '+(type==='success'?'success':type==='error'?'error':'');
+  icon.textContent=type==='success'?'✓':type==='error'?'⚠️':'ℹ️';
+  const extraBox=document.getElementById('notificationExtra');
+  extraBox.textContent=extra||'';
+  extraBox.classList.toggle('hidden',!extra);
+  const action=document.getElementById('notificationAction');
+  action.textContent=actionLabel||'';
+  action.classList.toggle('hidden',!actionLabel);
+  notificationActionHandler=actionHandler;
+  notificationBackHandler=backHandler;
+  screen.classList.remove('hidden');
+  document.getElementById('notificationBack').focus();
+}
+function closeNotification(runBack=true){
+  document.getElementById('notificationScreen').classList.add('hidden');
+  const handler=notificationBackHandler;
+  notificationActionHandler=null; notificationBackHandler=null;
+  if(runBack&&typeof handler==='function')handler();
+}
+document.getElementById('notificationBack').addEventListener('click',()=>closeNotification(true));
+document.getElementById('notificationAction').addEventListener('click',()=>{
+  const handler=notificationActionHandler; closeNotification(false);
+  if(typeof handler==='function')handler();
+});
+
+function setActiveVoucher(code){
+  activeVoucherCode=(code||'').trim().toUpperCase();
+  if(activeVoucherCode){
+    localStorage.setItem('hg_active_voucher',activeVoucherCode);
+  }else{
+    localStorage.removeItem('hg_active_voucher');
+  }
+}
+
+function showSavedVoucherReady(code,expiresAtText=''){
+  setActiveVoucher(code);
+  // Keep manual voucher entry available even when FAS auto-reconnect is attempted.
+  // A failed silent authorization must never leave the customer without a login option.
+  if(fasTicket)return;
+  showNotification('সক্রিয় ভাউচার পাওয়া গেছে',expiresAtText? `আপনার ডিভাইসে সক্রিয় ভাউচার পাওয়া গেছে। মেয়াদ: ${expiresAtText}`:'আপনার ডিভাইসে সক্রিয় ভাউচার পাওয়া গেছে। নতুন কোড লাগবে না।','success','ইন্টারনেট চালু করুন',()=>connectRouterInternet());
+}
+
+function getPackageIcon(name){
+  const icons={"৩ ঘণ্টা":"⏱️","১ দিন":"☀️","৫ দিন":"🌅","১৪ দিন":"📆","২৮ দিন":"🏆","৪৫ দিন":"👑"};
+  return icons[name]||"🌐";
+}
+
+async function initPortal(){
+  try{
+    const res=await fetch(`/api/init?deviceId=${encodeURIComponent(deviceId)}&router=${encodeURIComponent(routerName)}`);
+    const data=await res.json();
+    if(data.success){
+      renderPackages(data.packages||[]);
+
+      const serverActiveCode=data.activeVoucher&&data.activeVoucher.status!=='EXPIRED'
+        ? (data.activeVoucher.voucherCode||data.activeVoucher.voucher_code||'')
+        : '';
+
+      if(serverActiveCode){
+        const expText=data.activeVoucher.expiresAt||data.activeVoucher.expires_at
+          ? new Date(data.activeVoucher.expiresAt||data.activeVoucher.expires_at).toLocaleString('bn-BD')
+          : '';
+        showSavedVoucherReady(serverActiveCode,expText);
+        if(fasTicket&&!autoAuthTried){
+          autoAuthTried=true;
+          connectRouterInternet(true);
         }
-        let saved = localStorage.getItem('hg_device_id');
-        if (!saved) {
-            saved = 'DEV-' + Math.random().toString(36).substring(2, 10).toUpperCase();
-            localStorage.setItem('hg_device_id', saved);
+      }else if(activeVoucherCode){
+        showSavedVoucherReady(activeVoucherCode);
+      }
+
+      if(data.latestPayment){
+        if(data.latestPayment.status==='PENDING'){
+          activePaymentId=data.latestPayment.paymentId;
+          showPaymentWaiting('আপনার পেমেন্ট রিকোয়েস্টটি অ্যাডমিনের অনুমোদনের অপেক্ষায় আছে...');
+          startPaymentPolling();
+        }else if(data.latestPayment.status==='APPROVED'&&serverActiveCode){
+          showApprovedVoucher(serverActiveCode);
         }
-        return saved;
+      }
     }
+  }catch(e){
+    showNotification('প্যাকেজ লোড হয়নি','প্যাকেজ লোড করতে সমস্যা হয়েছে। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।','error');
+  }
+}
 
-    const deviceId = getDeviceId();
-    document.getElementById('deviceTag').innerText = 'ডিভাইস ID: ' + deviceId;
-
-    let selectedPackageId = '';
-    let selectedPackage = null;
-    let activePaymentId = localStorage.getItem('hg_pending_payment') || '';
-    let activeVoucherCode = '';
-    let statusTimer = null;
-    let chatTimer = null;
-
-    function getPackageIcon(name) {
-        const icons = {
-            "৩ ঘণ্টা": "⏱️",
-            "১ দিন": "☀️",
-            "৫ দিন": "🌅",
-            "১৪ দিন": "📆",
-            "২৮ দিন": "🏆",
-            "৪৫ দিন": "👑"
-        };
-        return icons[name] || "🌐";
-    }
-
-    async function initPortal() {
-        try {
-            const res = await fetch(`/api/init?deviceId=${encodeURIComponent(deviceId)}&router=${encodeURIComponent(routerName)}`);
-            const data = await res.json();
-            if (data.success) {
-                renderPackages(data.packages || []);
-                if (data.latestPayment) {
-                    if (data.latestPayment.status === 'PENDING') {
-                        activePaymentId = data.latestPayment.paymentId;
-                        showPaymentWaiting('আপনার পেমেন্ট রিকোয়েস্টটি অ্যাডমিনের অনুমোদনের অপেক্ষায় আছে...');
-                        startPaymentPolling();
-                    } else if (data.latestPayment.status === 'APPROVED' && data.activeVoucher) {
-                        if (data.activeVoucher.status !== 'EXPIRED') {
-                            showApprovedVoucher(data.activeVoucher.voucherCode);
-                        }
-                    }
-                }
-            }
-        } catch (e) {
-            document.getElementById('packages').innerHTML = '<p style="grid-column:1/4;text-align:center;color:#ffaaaa">প্যাকেজ লোড করতে সমস্যা হয়েছে।</p>';
-        }
-    }
-
-    function renderPackages(pkgs) {
-        const container = document.getElementById('packages');
-        container.innerHTML = '';
-        pkgs.forEach((p, idx) => {
-            if (idx === 0 && !selectedPackageId) {
-                selectedPackageId = p.id;
-                selectedPackage = p;
-            }
-            const card = document.createElement('div');
-            card.className = 'package' + (p.id === selectedPackageId ? ' selected' : '');
-            card.innerHTML = `
-                <div class="package-icon">${getPackageIcon(p.name)}</div>
-                <div class="package-price">৳${p.price}</div>
-                <div class="package-name">${p.name}</div>
-            `;
-            card.addEventListener('click', () => {
-                document.querySelectorAll('.package').forEach(item => item.classList.remove('selected'));
-                card.classList.add('selected');
-                selectedPackageId = p.id;
-                selectedPackage = p;
-                document.getElementById('selectedPackage').innerHTML = `নির্বাচিত প্যাকেজ: <strong>${p.name} — ৳${p.price}</strong>`;
-                
-                document.getElementById('paymentSection').scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'center'
-                });
-            });
-            container.appendChild(card);
-        });
-    }
-
-    async function verifyVoucher() {
-        const code = document.getElementById('voucherCodeInput').value.trim().toUpperCase();
-        if (!code) return alert('ভাউচার কোড লিখুন');
-        
-        const res = await fetch('/api/voucher/verify', {
-            method: 'POST', 
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ voucherCode: code, deviceId })
-        });
-        const data = await res.json();
-
-        if (data.success && data.requiresRegistration) {
-            document.getElementById('voucherInputArea').classList.add('hidden');
-            document.getElementById('voucherRegArea').classList.remove('hidden');
-        } else if (data.success) {
-            activeVoucherCode = data.voucher.voucherCode;
-            showVoucherResult(data.message || 'ভাউচার সফলভাবে যাচাই হয়েছে।', true);
-        } else {
-            showVoucherResult(data.message || 'ভাউচার যাচাই করা যায়নি', false);
-        }
-    }
-
-    async function registerAndActivateVoucher() {
-        const code = document.getElementById('voucherCodeInput').value.trim().toUpperCase();
-        const name = document.getElementById('vRegName').value.trim();
-        const phone = document.getElementById('vRegPhone').value.trim();
-        const deviceModel = document.getElementById('vRegModel').value.trim();
-        if (!name || !phone || !deviceModel) return alert('সবগুলো ঘর পূরণ করুন');
-
-        const res = await fetch('/api/voucher/register-activate', {
-            method: 'POST', 
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ deviceId, name, phone, deviceModel, voucherCode: code })
-        });
-        const data = await res.json();
-        document.getElementById('voucherRegArea').classList.add('hidden');
-        if (data.success) {
-            activeVoucherCode = data.voucher.voucherCode;
-            showVoucherResult(data.message, true);
-        } else {
-            showVoucherResult(data.message, false);
-        }
-    }
-
-    function showVoucherResult(msg, isSuccess) {
-        document.getElementById('voucherInputArea').classList.add('hidden');
-        document.getElementById('voucherResultArea').classList.remove('hidden');
-        const msgBox = document.getElementById('voucherResultMsg');
-        msgBox.className = 'message show ' + (isSuccess ? 'success' : 'error');
-        msgBox.innerText = msg;
-        document.getElementById('voucherStartNetBtn').classList.toggle('hidden', !isSuccess);
-    }
-
-    function resetVoucherBox() {
-        document.getElementById('voucherResultArea').classList.add('hidden');
-        document.getElementById('voucherRegArea').classList.add('hidden');
-        document.getElementById('voucherInputArea').classList.remove('hidden');
-        document.getElementById('voucherCodeInput').value = '';
-    }
-
-    async function submitPaymentRequest() {
-        const trx = document.getElementById('trxIdInput').value.trim();
-        if (!selectedPackageId || !trx) return alert('প্যাকেজ সিলেক্ট করুন এবং Transaction ID দিন');
-
-        const res = await fetch('/api/payment/request', {
-            method: 'POST', 
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ deviceId, packageId: selectedPackageId, transactionId: trx })
-        });
-        const data = await res.json();
-
-        if (data.success && data.requiresRegistration) {
-            document.getElementById('paymentFormArea').classList.add('hidden');
-            document.getElementById('paymentRegArea').classList.remove('hidden');
-        } else if (data.success) {
-            activePaymentId = data.payment.paymentId;
-            localStorage.setItem('hg_pending_payment', activePaymentId);
-            showPaymentWaiting(data.message);
-            startPaymentPolling();
-        } else {
-            alert(data.message || 'পেমেন্ট রিকোয়েস্ট পাঠানো যায়নি');
-        }
-    }
-
-    async function submitPaymentWithReg() {
-        const trx = document.getElementById('trxIdInput').value.trim();
-        const name = document.getElementById('pRegName').value.trim();
-        const phone = document.getElementById('pRegPhone').value.trim();
-        const deviceModel = document.getElementById('pRegModel').value.trim();
-        if (!name || !phone || !deviceModel) return alert('সবগুলো ঘর পূরণ করুন');
-
-        const res = await fetch('/api/payment/request', {
-            method: 'POST', 
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ deviceId, packageId: selectedPackageId, transactionId: trx, name, phone, deviceModel })
-        });
-        const data = await res.json();
-        if (data.success) {
-            document.getElementById('paymentRegArea').classList.add('hidden');
-            activePaymentId = data.payment.paymentId;
-            localStorage.setItem('hg_pending_payment', activePaymentId);
-            showPaymentWaiting(data.message);
-            startPaymentPolling();
-        } else {
-            alert(data.message);
-        }
-    }
-
-    function showPaymentWaiting(msg) {
-        document.getElementById('paymentFormArea').classList.add('hidden');
-        document.getElementById('paymentStatusArea').classList.remove('hidden');
-        const box = document.getElementById('paymentStatusMsg');
-        box.className = 'message show alert-info';
-        box.innerText = msg;
-    }
-
-    function startPaymentPolling() {
-        if (statusTimer) clearInterval(statusTimer);
-        statusTimer = setInterval(async () => {
-            if (!activePaymentId) return;
-            const res = await fetch(`/api/payment/status?paymentId=${encodeURIComponent(activePaymentId)}`);
-            const data = await res.json();
-            if (data.success && data.payment) {
-                if (data.payment.status === 'APPROVED' && data.voucher) {
-                    clearInterval(statusTimer);
-                    localStorage.removeItem('hg_pending_payment');
-                    showApprovedVoucher(data.voucher.voucherCode);
-                } else if (data.payment.status === 'REJECTED') {
-                    clearInterval(statusTimer);
-                    localStorage.removeItem('hg_pending_payment');
-                    const box = document.getElementById('paymentStatusMsg');
-                    box.className = 'message show error';
-                    box.innerText = '❌ দুঃখিত! আপনার পেমেন্ট রিকোয়েস্টটি বাতিল (Reject) করা হয়েছে।';
-                    document.getElementById('paymentResetBtn').classList.remove('hidden');
-                }
-            }
-        }, 5000);
-    }
-
-    function showApprovedVoucher(code) {
-        activeVoucherCode = code;
-        document.getElementById('paymentFormArea').classList.add('hidden');
-        document.getElementById('paymentStatusArea').classList.remove('hidden');
-        const box = document.getElementById('paymentStatusMsg');
-        box.className = 'message show success';
-        box.innerText = '🎉 অভিনন্দন! আপনার পেমেন্ট অনুমোদিত হয়েছে।';
-        document.getElementById('assignedVoucherCode').innerText = code;
-        document.getElementById('approvedVoucherBox').classList.remove('hidden');
-    }
-
-    function resetPaymentBox() {
-        document.getElementById('paymentStatusArea').classList.add('hidden');
-        document.getElementById('approvedVoucherBox').classList.add('hidden');
-        document.getElementById('paymentResetBtn').classList.add('hidden');
-        document.getElementById('paymentFormArea').classList.remove('hidden');
-        document.getElementById('trxIdInput').value = '';
-    }
-
-    function connectRouterInternet() {
-        if (!activeVoucherCode) return alert('ভাউচার কোড পাওয়া যায়নি');
-        if (cudyMac) {
-            window.location.href = `http://${uamIp}:${uamPort}/logon?username=${encodeURIComponent(activeVoucherCode)}&password=${encodeURIComponent(activeVoucherCode)}`;
-        } else {
-            alert('✅ ব্রাউজার টেস্ট সফল! কোড: ' + activeVoucherCode);
-        }
-    }
-
-    function toggleChat() {
-        const c = document.getElementById('chatContainer');
-        c.classList.toggle('hidden');
-        if (!c.classList.contains('hidden')) {
-            loadChatMessages();
-            if (!chatTimer) chatTimer = setInterval(loadChatMessages, 4000);
-        }
-    }
-
-    async function loadChatMessages() {
-        const res = await fetch(`/api/chat/messages?deviceId=${encodeURIComponent(deviceId)}`);
-        const data = await res.json();
-        if (data.success) {
-            const box = document.getElementById('chatMessages');
-            box.innerHTML = data.messages.length ? '' : '<p style="font-size:12px; color:#94a3b8; text-align:center;">অ্যাডমিনকে যেকোনো প্রশ্ন লিখুন...</p>';
-            data.messages.forEach(m => {
-                const div = document.createElement('div');
-                div.className = m.sender === 'CUSTOMER' ? 'msg-cust' : 'msg-admin';
-                div.innerHTML = `<span>${m.message}</span>`;
-                box.appendChild(div);
-            });
-            box.scrollTop = box.scrollHeight;
-        }
-    }
-
-    async function sendChatMessage() {
-        const input = document.getElementById('chatInput');
-        const text = input.value.trim();
-        if (!text) return;
-        input.value = '';
-        await fetch('/api/chat/send', {
-            method: 'POST', 
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ deviceId, message: text })
-        });
-        loadChatMessages();
-    }
-
-    // Rules Toggle
-    document.getElementById('rulesButton').addEventListener('click', () => {
-        document.getElementById('rules').classList.toggle('show');
+function renderPackages(pkgs){
+  const container=document.getElementById('packages');
+  container.innerHTML='';
+  pkgs.forEach((p,idx)=>{
+    if(idx===0&&!selectedPackageId){selectedPackageId=p.id;selectedPackage=p;}
+    const card=document.createElement('div');
+    card.className='package'+(p.id===selectedPackageId?' selected':'');
+    card.innerHTML=`<div class="package-icon">${getPackageIcon(p.name)}</div><div class="package-price">৳${p.price}</div><div class="package-name">${p.name}</div>`;
+    card.addEventListener('click',()=>{
+      document.querySelectorAll('.package').forEach(item=>item.classList.remove('selected'));
+      card.classList.add('selected');
+      selectedPackageId=p.id;
+      selectedPackage=p;
+      document.getElementById('selectedPackage').innerHTML=`নির্বাচিত প্যাকেজ: <strong>${p.name} — ৳${p.price}</strong>`;
+      document.getElementById('paymentSection').scrollIntoView({behavior:'smooth',block:'center'});
     });
+    container.appendChild(card);
+  });
+}
 
-    initPortal();
+async function verifyVoucher(){
+  const code=document.getElementById('voucherCodeInput').value.trim().toUpperCase();
+  if(!code)return showNotification('ভাউচার কোড প্রয়োজন','অনুগ্রহ করে আপনার ভাউচার কোড লিখুন।','error','আবার চেষ্টা করুন',()=>document.getElementById('voucherCodeInput').focus());
+  const res=await fetch('/api/voucher/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({voucherCode:code,deviceId})});
+  const data=await res.json();
+  if(data.success&&data.requiresRegistration){
+    setActiveVoucher(code);
+    showNotification('নিবন্ধন প্রয়োজন',data.message||'ভাউচারটি সঠিক। প্রথমবার ব্যবহারের জন্য তথ্য দিন।','info','তথ্য পূরণ করুন',()=>{
+      document.getElementById('voucherInputArea').classList.add('hidden');
+      document.getElementById('voucherRegArea').classList.remove('hidden');
+      document.getElementById('voucherRegArea').scrollIntoView({behavior:'smooth',block:'center'});
+    });
+  }else if(data.success){
+    setActiveVoucher((data.voucher&&data.voucher.voucherCode)||code);
+    showVoucherResult(data.message||'ভাউচার সফলভাবে যাচাই হয়েছে।',true);
+  }else{
+    showVoucherResult(data.message||'ভাউচার যাচাই করা যায়নি',false);
+  }
+}
+
+async function registerAndActivateVoucher(){
+  const code=document.getElementById('voucherCodeInput').value.trim().toUpperCase()||activeVoucherCode;
+  const name=document.getElementById('vRegName').value.trim();
+  const phone=document.getElementById('vRegPhone').value.trim();
+  const deviceModel=document.getElementById('vRegModel').value.trim();
+  if(!name||!phone||!deviceModel)return showNotification('তথ্য অসম্পূর্ণ','নিবন্ধনের জন্য সবগুলো ঘর পূরণ করুন।','error');
+  const res=await fetch('/api/voucher/register-activate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({deviceId,name,phone,deviceModel,voucherCode:code})});
+  const data=await res.json();
+  document.getElementById('voucherRegArea').classList.add('hidden');
+  if(data.success){
+    setActiveVoucher((data.voucher&&data.voucher.voucherCode)||code);
+    showVoucherResult(data.message,true);
+  }else{
+    showVoucherResult(data.message,false);
+  }
+}
+
+function showVoucherResult(msg,isSuccess){
+  showNotification(isSuccess?'ভাউচার যাচাই সফল':'ভাউচার যাচাই করা যায়নি',msg||(isSuccess?'ভাউচার সফলভাবে যাচাই হয়েছে।':'ভাউচার যাচাই করা যায়নি।'),isSuccess?'success':'error',isSuccess?'ইন্টারনেট চালু করুন':'আবার চেষ্টা করুন',isSuccess?()=>connectRouterInternet():()=>{
+    document.getElementById('voucherRegArea').classList.add('hidden');
+    document.getElementById('voucherInputArea').classList.remove('hidden');
+    document.getElementById('voucherCodeInput').focus();
+  });
+}
+
+function resetVoucherBox(){
+  setActiveVoucher('');
+  document.getElementById('voucherResultArea').classList.add('hidden');
+  document.getElementById('voucherRegArea').classList.add('hidden');
+  document.getElementById('voucherInputArea').classList.remove('hidden');
+  document.getElementById('voucherCodeInput').value='';
+}
+
+async function submitPaymentRequest(){
+  const trx=document.getElementById('trxIdInput').value.trim();
+  if(!selectedPackageId||!trx)return showNotification('তথ্য অসম্পূর্ণ','প্যাকেজ নির্বাচন করুন এবং Transaction ID লিখুন।','error');
+  const res=await fetch('/api/payment/request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({deviceId,packageId:selectedPackageId,transactionId:trx})});
+  const data=await res.json();
+  if(data.success&&data.requiresRegistration){
+    showNotification('নতুন গ্রাহকের নিবন্ধন প্রয়োজন',data.message||'পেমেন্ট রিকোয়েস্টের আগে গ্রাহকের তথ্য দিন।','info','তথ্য পূরণ করুন',()=>{
+      document.getElementById('paymentFormArea').classList.add('hidden');
+      document.getElementById('paymentRegArea').classList.remove('hidden');
+      document.getElementById('paymentRegArea').scrollIntoView({behavior:'smooth',block:'center'});
+    });
+  }else if(data.success){
+    activePaymentId=data.payment.paymentId;
+    localStorage.setItem('hg_pending_payment',activePaymentId);
+    showPaymentWaiting(data.message);
+    startPaymentPolling();
+  }else{
+    showNotification('পেমেন্ট রিকোয়েস্ট ব্যর্থ',data.message||'পেমেন্ট রিকোয়েস্ট পাঠানো যায়নি।','error');
+  }
+}
+
+async function submitPaymentWithReg(){
+  const trx=document.getElementById('trxIdInput').value.trim();
+  const name=document.getElementById('pRegName').value.trim();
+  const phone=document.getElementById('pRegPhone').value.trim();
+  const deviceModel=document.getElementById('pRegModel').value.trim();
+  if(!name||!phone||!deviceModel)return showNotification('তথ্য অসম্পূর্ণ','নিবন্ধনের জন্য সবগুলো ঘর পূরণ করুন।','error');
+  const res=await fetch('/api/payment/request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({deviceId,packageId:selectedPackageId,transactionId:trx,name,phone,deviceModel})});
+  const data=await res.json();
+  if(data.success){
+    document.getElementById('paymentRegArea').classList.add('hidden');
+    activePaymentId=data.payment.paymentId;
+    localStorage.setItem('hg_pending_payment',activePaymentId);
+    showPaymentWaiting(data.message);
+    startPaymentPolling();
+  }else{
+    showNotification('পেমেন্ট রিকোয়েস্ট ব্যর্থ',data.message||'পেমেন্ট রিকোয়েস্ট পাঠানো যায়নি।','error');
+  }
+}
+
+function showPaymentWaiting(msg){
+  showNotification('পেমেন্ট রিকোয়েস্ট জমা হয়েছে',msg||'আপনার পেমেন্ট রিকোয়েস্ট অ্যাডমিনের অনুমোদনের অপেক্ষায় আছে।','info');
+}
+
+function startPaymentPolling(){
+  if(statusTimer)clearInterval(statusTimer);
+  statusTimer=setInterval(async()=>{
+    if(!activePaymentId)return;
+    const res=await fetch(`/api/payment/status?paymentId=${encodeURIComponent(activePaymentId)}`);
+    const data=await res.json();
+    if(data.success&&data.payment){
+      if(data.payment.status==='APPROVED'&&data.voucher){
+        clearInterval(statusTimer);
+        localStorage.removeItem('hg_pending_payment');
+        showApprovedVoucher(data.voucher.voucherCode);
+      }else if(data.payment.status==='REJECTED'){
+        clearInterval(statusTimer);
+        localStorage.removeItem('hg_pending_payment');
+        showNotification('পেমেন্ট বাতিল হয়েছে','দুঃখিত! আপনার পেমেন্ট রিকোয়েস্টটি অ্যাডমিন বাতিল করেছেন।','error','নতুন রিকোয়েস্ট',()=>resetPaymentBox());
+      }
+    }
+  },5000);
+}
+
+function showApprovedVoucher(code){
+  setActiveVoucher(code);
+  document.getElementById('assignedVoucherCode').innerText=code;
+  showNotification('পেমেন্ট অনুমোদিত হয়েছে','অভিনন্দন! আপনার পেমেন্ট অনুমোদিত হয়েছে। আপনার ভাউচার প্রস্তুত।','success','ইন্টারনেট চালু করুন',()=>connectRouterInternet(),null,code);
+}
+
+function resetPaymentBox(){
+  document.getElementById('paymentStatusArea').classList.add('hidden');
+  document.getElementById('approvedVoucherBox').classList.add('hidden');
+  document.getElementById('paymentResetBtn').classList.add('hidden');
+  document.getElementById('paymentFormArea').classList.remove('hidden');
+  document.getElementById('trxIdInput').value='';
+}
+
+async function connectRouterInternet(isSilentAuto=false){
+  if(!activeVoucherCode){if(!isSilentAuto)showNotification('ভাউচার পাওয়া যায়নি','ইন্টারনেট চালু করার জন্য সক্রিয় ভাউচার প্রয়োজন।','error');return;}
+  if(!clientMac||!/^([0-9a-f]{2}:){5}[0-9a-f]{2}$/.test(clientMac)){
+    if(!isSilentAuto)showNotification('ডিভাইস শনাক্ত হয়নি','রাউটার থেকে Client MAC পাওয়া যায়নি। Wi-Fi বন্ধ করে আবার সংযোগ দিন।','error');
+    return;
+  }
+  if(!fasTicket){
+    if(!isSilentAuto)showNotification('Cloud সেশন পাওয়া যায়নি','Wi-Fi বন্ধ করে আবার সংযোগ দিন।','error');
+    return;
+  }
+  const verify=await fetch('/api/voucher/verify',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({voucherCode:activeVoucherCode,deviceId})
+  });
+  const verified=await verify.json();
+  if(!verified.success){
+    if(verified.message&&verified.message.toLowerCase().includes('expired')){
+      setActiveVoucher('');
+    }
+    if(!isSilentAuto)showNotification('ভাউচার যাচাই ব্যর্থ',verified.message||'ভাউচার যাচাই করা যায়নি।','error');
+    return;
+  }
+  const res=await fetch('/api/fas/authorize',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({voucherCode:activeVoucherCode,deviceId,fasTicket})
+  });
+  const data=await res.json();
+  if(!data.success){
+    if(!isSilentAuto)showNotification('ইন্টারনেট অনুমোদন ব্যর্থ',data.message||'Cloud authorization failed','error');
+    return;
+  }
+  showNotification('ইন্টারনেট অনুমোদন সফল','Cloud অনুমোদন সফল। কয়েক সেকেন্ডের মধ্যে ইন্টারনেট চালু হবে।','success');
+}
+
+function toggleChat(){
+  const c=document.getElementById('chatContainer');
+  c.classList.remove('hidden');
+  loadChatMessages();
+  if(!chatTimer)chatTimer=setInterval(loadChatMessages,4000);
+  c.scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+async function loadChatMessages(){
+  const res=await fetch(`/api/chat/messages?deviceId=${encodeURIComponent(deviceId)}`);
+  const data=await res.json();
+  if(data.success){
+    const box=document.getElementById('chatMessages');
+    box.innerHTML=data.messages.length?'':'<p style="font-size:12px;color:#94a3b8;text-align:center;">অ্যাডমিনকে যেকোনো প্রশ্ন লিখুন...</p>';
+    data.messages.forEach(m=>{
+      const div=document.createElement('div');
+      div.className=m.sender==='CUSTOMER'?'msg-cust':'msg-admin';
+      const span=document.createElement('span');
+      span.textContent=m.message;
+      div.appendChild(span);
+      box.appendChild(div);
+    });
+    box.scrollTop=box.scrollHeight;
+  }
+}
+
+async function sendChatMessage(){
+  const input=document.getElementById('chatInput'),message=input.value.trim();
+  if(!message)return;
+  input.value='';
+  await fetch('/api/chat/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({deviceId,message})});
+  loadChatMessages();
+}
+
+/* Rules Popup */
+const rulesOverlay=document.getElementById('rulesOverlay');
+function closeRules(){rulesOverlay.classList.remove('show');rulesOverlay.setAttribute('aria-hidden','true')}
+document.getElementById('rulesButton').addEventListener('click',()=>{rulesOverlay.classList.add('show');rulesOverlay.setAttribute('aria-hidden','false');document.getElementById('rulesClose').focus()});
+document.getElementById('rulesClose').addEventListener('click',closeRules);
+rulesOverlay.addEventListener('click',e=>{if(e.target===rulesOverlay)closeRules()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeRules()});
+
+initPortal();
 </script>
-
 </body>
 </html>
